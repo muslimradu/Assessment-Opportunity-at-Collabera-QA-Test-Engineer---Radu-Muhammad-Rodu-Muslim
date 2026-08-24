@@ -1,0 +1,120 @@
+{
+  "info": {
+    "_postman_id": "a1c0e7d4-6f2b-4c8a-9d11-8f3e2b1a0c9d",
+    "name": "GoRest Users API - QA Assessment",
+    "description": "Runnable API tests for https://gorest.co.in/public/v2/users\n\nScenario 1 needs a Bearer token. Sign in at https://gorest.co.in, generate a token, then paste it into the environment variable `token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Scenario 1 - Create user and verify numerical id",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('userEmail', `radu.qa.${Date.now()}@mail.test`);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Returned id is in numerical format', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id, 'id should be present').to.exist;",
+              "    pm.expect(String(body.id), 'id should contain digits only').to.match(/^\\d+$/);",
+              "});",
+              "",
+              "pm.test('Created user fields match the request', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.name).to.eql('Radu QA Employee');",
+              "    pm.expect(body.gender).to.eql('male');",
+              "    pm.expect(body.status).to.eql('active');",
+              "    pm.expect(body.email).to.eql(pm.variables.get('userEmail'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Radu QA Employee\",\n  \"gender\": \"male\",\n  \"email\": \"{{userEmail}}\",\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/users",
+        "description": "Create a new user (employee entry) with name, gender, email, and status. Verify the returned id is numerical."
+      }
+    },
+    {
+      "name": "Scenario 2 - Verify first user status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response is a non-empty user list', function () {",
+              "    const users = pm.response.json();",
+              "    pm.expect(users).to.be.an('array');",
+              "    pm.expect(users.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test('First entry status is only active or inactive', function () {",
+              "    const users = pm.response.json();",
+              "    const status = users[0].status;",
+              "    pm.expect(status).to.be.oneOf(['active', 'inactive']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "description": "Fetch users and verify that the first entry status is only 'active' or 'inactive'."
+      }
+    }
+  ]
+}

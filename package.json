@@ -1,0 +1,12 @@
+{
+  "name": "gorest-api-tests",
+  "version": "1.0.0",
+  "description": "Runnable GoRest API tests for the QA Engineer technical assessment",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/gorest.api.test.js"
+  }
+}
